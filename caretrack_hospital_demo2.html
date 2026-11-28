@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareTrack | Hospital Bed Management</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--bg:#f3f7fb;--text:#18324b;--muted:#718096;--green:#159b72;--red:#dc5260;--border:#e3ebf3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+header{background:linear-gradient(115deg,#102a43,#1769aa);color:#fff;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:#ffffff20;display:grid;place-items:center;font-size:24px}.brand h1{font-size:21px;margin:0}.brand p{margin:4px 0 0;color:#d6e8f7;font-size:12px}.demo{font-size:11px;letter-spacing:.08em;border:1px solid #ffffff70;padding:8px 11px;border-radius:20px;color:#fff}
+main{max-width:1180px;margin:28px auto;padding:0 20px}.notice{background:#fff8e6;border:1px solid #f2d58b;color:#775a14;padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}.stat,.panel{background:white;border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 14px #16324b08}.stat{padding:18px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:28px;margin-top:8px}.stat small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{padding:20px;margin-bottom:18px}.panel h2{font-size:17px;margin:0 0 5px}.sub{font-size:12px;color:var(--muted);margin:0 0 18px}
+.beds{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.bed{border:1px solid var(--border);border-radius:12px;padding:14px 8px;text-align:center;background:#fbfdff;cursor:pointer;transition:.15s}.bed:hover{transform:translateY(-2px);box-shadow:0 4px 12px #16324b12}.bed:focus{outline:2px solid var(--blue)}.bed .icon{font-size:25px}.bed b{display:block;margin:7px 0 5px}.badge{font-size:10px;font-weight:bold;padding:5px 8px;border-radius:20px;display:inline-block}.occupied .badge{color:#a52d3b;background:#fde8eb}.available .badge{color:#087653;background:#e1f6ee}.occupied{border-color:#f3c6cc;background:#fffafb}.available{border-color:#ccebdd}
+.legend{display:flex;gap:16px;margin-top:15px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.dot.red{background:var(--red)}.dot.green{background:var(--green)}
+button{border:0;border-radius:9px;padding:12px 16px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}button:hover{filter:brightness(1.08)}button:disabled{opacity:.7;cursor:wait}
+.scanbox{background:#f0f7fc;border:1px dashed #9bc4df;border-radius:12px;padding:18px;text-align:center}.rfid{font-size:35px;margin-bottom:8px}.scanbox p{font-size:12px;color:var(--muted);line-height:1.5}.status{font-size:12px;color:var(--blue);min-height:18px;margin:12px 0 0}
+.details{margin-top:16px;display:none}.details.show{display:block}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.row span{color:var(--muted)}.row strong{text-align:right}.record-tag{color:#775a14;background:#fff4d6;border-radius:6px;padding:4px 7px;font-size:11px}
+.qr-wrap{text-align:center}.qr-wrap img{width:180px;height:180px;border:8px solid white;border-radius:10px;box-shadow:0 2px 10px #16324b12}.qr-wrap p{font-size:12px;color:var(--muted);line-height:1.5}.qr-note{background:#fef4dc;padding:10px;border-radius:8px;font-size:11px;color:#795a14;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px 0 28px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:430px){.beds{grid-template-columns:repeat(2,1fr)}header{padding:18px 5%}.brand h1{font-size:17px}.demo{font-size:9px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">✚</div><div><h1>CareTrack</h1><p>Hospital Bed Management System</p></div></div><div class="demo">DEMO SIMULATION</div></header>
+<main>
+ <div class="notice"><strong>Demonstration mode:</strong> RFID scan and bed status are simulated here. Click any bed tile to manually switch it between available and occupied. No physical sensors or hospital database are connected.</div>
+ <section class="stats">
+  <div class="stat"><span>Total Beds</span><strong>8</strong><small>Ward capacity</small></div>
+  <div class="stat"><span>Occupied Beds</span><strong id="occupiedCount">0</strong><small>Manually set (demo)</small></div>
+  <div class="stat"><span>Available Beds</span><strong id="availableCount">8</strong><small>Ready for allocation</small></div>
+  <div class="stat"><span>Occupancy</span><strong id="occupancy">0%</strong><small>Bed utilization</small></div>
+ </section>
+ <div class="grid"><div>
+  <section class="panel"><h2>Ward Bed Overview</h2><p class="sub">Click a bed to toggle its status. All beds start available.</p>
+   <div class="beds" id="beds"></div><div class="legend"><span><i class="dot red"></i>Occupied</span><span><i class="dot green"></i>Available</span></div>
+  </section>
+ </div><div>
+  <section class="panel"><h2>Patient Registration</h2><p class="sub">Simulate an RFID card scan to display demo patient information</p>
+   <div class="scanbox"><div class="rfid">▣</div><strong>RFID CARD READER</strong><p>Use this button to simulate scanning the demonstration card.</p><button id="scanBtn" onclick="scanCard()">SCAN RFID CARD</button><div class="status" id="scanStatus" aria-live="polite">Reader ready — waiting for scan</div></div>
+   <div class="details" id="patientDetails"><h2 style="margin-top:18px">Patient Details</h2>
+    <div class="row"><span>Registration status</span><strong style="color:var(--green)">Registered (Demo)</strong></div>
+    <div class="row"><span>Patient name</span><strong>Vinayak Chaudhary</strong></div><div class="row"><span>Age</span><strong>17 years</strong></div>
+    <div class="row"><span>Medical record</span><strong><span class="record-tag">UTI</span></strong></div>
+    <div class="row"><span>Allocated bed</span><strong id="allocatedBed">Bed 07</strong></div><div class="row"><span>Card status</span><strong>Simulated scan</strong></div>
+   </div>
+  </section>
+  <section class="panel"><h2>Website QR Code</h2><p class="sub">Scan to open this project demo</p><div class="qr-wrap"><img src="caretrack_qr.png" alt="QR code for CareTrack demo"><p>QR code currently points to a placeholder URL. See note below.</p></div><div class="qr-note">For the QR to open the site on another phone, first upload the HTML file to a public web host (for example, GitHub Pages). Then generate a QR code from that public website address. A QR cannot make a local file available online.</div></section>
+ </div></div>
+</main><footer>CareTrack — Academic project demonstration • Sample data only • Not for clinical use</footer>
+<script>
+const states=Array(8).fill(false);
+function renderBeds(){
+ const wrap=document.getElementById('beds'); wrap.innerHTML='';
+ states.forEach((occupied,i)=>{
+  const el=document.createElement('button'); el.type='button';el.className='bed '+(occupied?'occupied':'available');
+  el.setAttribute('aria-label',`Bed ${i+1}, ${occupied?'occupied':'available'}`);
+  el.innerHTML=`<div class="icon">🛏️</div><b>Bed ${String(i+1).padStart(2,'0')}</b><span class="badge">${occupied?'OCCUPIED':'AVAILABLE'}</span>`;
+  el.onclick=()=>{states[i]=!states[i];renderBeds();};
+  wrap.appendChild(el);
+ });
+ const count=states.filter(Boolean).length;
+ document.getElementById('occupiedCount').textContent=count;
+ document.getElementById('availableCount').textContent=8-count;
+ document.getElementById('occupancy').textContent=(count/8*100).toFixed(1)+'%';
+}
+function scanCard(){
+ const btn=document.getElementById('scanBtn'),status=document.getElementById('scanStatus');
+ btn.disabled=true;status.textContent='Reading demo card...';
+ setTimeout(()=>{
+  document.getElementById('patientDetails').classList.add('show');
+  status.textContent='Demo card recognized — patient details displayed.';
+  // Default bed allocation for the simulated card scan: Bed 07.
+  states[6]=true;renderBeds();
+  document.getElementById('allocatedBed').textContent='Bed 07';
+  btn.textContent='CARD SCANNED';btn.disabled=false;
+ },650);
+}
+renderBeds();
+</script>
+</body></html>
